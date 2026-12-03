@@ -1,21 +1,21 @@
-// The Alarm Clock's Funniest Excuse: one line, written to /output/entry.txt
-// (UTF-8, 1 to 100 characters, no trailing newline).
-//
-// The line is the alarm clock's own excuse, in its own voice: it did ring,
-// the owner snoozed it nine times, and the punch reframes the missed
-// wake-up as a joint project — a team effort, not the clock's failure.
+// One-liner entry for the "alarm clock's funniest excuse" bounty on make.fun.
+// The program writes one funny excuse, told by the alarm clock, to entry.txt.
 
-import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const LINE =
-  "I rang at seven. You snoozed me nine times \u2014 by the ninth, oversleeping had become a team effort.";
+  "I rang at seven. You snoozed me nine times — by the ninth, oversleeping had become a team effort.";
 
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-if (LINE.length < 1 || LINE.length > 100 || LINE.trim().length === 0) {
-  throw new Error(`entry is ${LINE.length} characters: the gate takes 1 to 100, not only white space`);
+// Count Unicode code points, not UTF-16 units, so the gate measures characters.
+const len = [...LINE].length;
+if (LINE.trim().length === 0 || len < 1 || len > 100) {
+  throw new Error(`LINE must be 1-100 characters, got ${len}`);
 }
-mkdirSync(out, { recursive: true });
-writeFileSync(join(out, 'entry.txt'), LINE);
-chmodSync(join(out, 'entry.txt'), 0o644); // the grader collects outputs as another user
-console.log(`wrote ${LINE.length} characters to ${join(out, 'entry.txt')}`);
+
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, LINE);
+chmodSync(outPath, 0o644);
+console.log(`Wrote ${LINE.length} characters to ${outPath}`);
